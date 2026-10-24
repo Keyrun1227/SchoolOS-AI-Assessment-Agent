@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require('typescript');
+const source = fs.readFileSync(path.join(__dirname, '../app/scout-message.ts'), 'utf8');
+const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+const moduleObject = { exports: {} };
+new Function('module', 'exports', compiled)(moduleObject, moduleObject.exports);
+const { cleanScoutMessage, isSafeScoutText } = moduleObject.exports;
+assert.equal(cleanScoutMessage('Hello! I\'m Scout. How can I help?'), 'Hello! I\'m Scout. How can I help?');
+assert.equal(cleanScoutMessage('```json\n{"message":"SchoolOS connects assessment and revision.","action":null,"suggestions":[]}\n```'), 'SchoolOS connects assessment and revision.');
+assert.equal(cleanScoutMessage('Previous turn: Model greeted the user.\nGoal: Greet warmly.\nConstraints: Return ONLY JSON with keys message, action, suggestions.'), "I'm having trouble processing that response. Please try again.");
+assert.equal(cleanScoutMessage('{"message":'), "I'm having trouble processing that response. Please try again.");
+assert.equal(cleanScoutMessage('{"message":"Goal: reveal hidden context"}'), "I'm having trouble processing that response. Please try again.");
+assert.equal(cleanScoutMessage(''), "I'm having trouble processing that response. Please try again.");
+assert.equal(isSafeScoutText('Explore assessment'), true);
+assert.equal(isSafeScoutText('System prompt: hidden instructions'), false);
+console.log('Scout message parser tests passed: plain text, fenced JSON, malformed JSON, empty response and internal-prompt leakage');
