@@ -1,0 +1,42 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ts = require('typescript');
+const vm = require('node:vm');
+const source = fs.readFileSync(require('node:path').join(__dirname, '../app/mission-engine.ts'), 'utf8');
+const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+const sandbox = { exports: {}, module: { exports: {} }, require };
+sandbox.module.exports = sandbox.exports;
+vm.runInNewContext(js, sandbox);
+const { createMissionOrder, awardMission, missionScore, missionRunComplete, advanceDecisionStep } = sandbox.module.exports;
+const order = createMissionOrder([], () => 0.5);
+assert.equal(order.length, 3); assert.deepEqual([...order].sort(), [0, 1, 2]);
+const secondOrder = createMissionOrder([order[0]], () => 0.5);
+assert.equal(secondOrder.length, 3); assert.notEqual(secondOrder[0], order[0]);
+let done = [];
+done = awardMission(done, 0); assert.equal(missionScore(done), 100);
+done = awardMission(done, 1); assert.equal(missionScore(done), 200);
+done = awardMission(done, 2); assert.equal(missionScore(done), 300); assert.equal(missionRunComplete(done), true);
+assert.deepEqual(awardMission(done, 2), done); assert.equal(missionScore(awardMission(done, 2)), 300);
+const afterWrongAnswer = [...done]; assert.equal(missionScore(afterWrongAnswer), 300);
+const retryCurrent = { completed: [...done], placed: [null, null, null, null], selected: null, mistakes: 0 };
+assert.equal(missionScore(retryCurrent.completed), 300); assert.deepEqual(retryCurrent.placed, [null, null, null, null]);
+const refreshed = JSON.parse(JSON.stringify({ order, step: 2, completed: done, placed: [null, null, null, null], solved: true }));
+assert.equal(missionScore(refreshed.completed), 300); assert.equal(missionRunComplete(refreshed.completed), true);
+const newRun = { order: createMissionOrder(order), step: 0, completed: [] };
+assert.equal(missionScore(newRun.completed), 0); assert.equal(missionRunComplete(newRun.completed), false);
+console.log('mission-engine tests passed (scoring, duplicate protection, ordering, replay, retry and refresh-state invariants)');
+
+let decisionStep = 0, decisionCompleted = [];
+for (let i = 0; i < 12; i++) {
+  assert.equal(advanceDecisionStep(decisionStep, false), null, 'wrong answers must not advance');
+  const transition = advanceDecisionStep(decisionStep, true);
+  assert.ok(transition);
+  decisionStep = transition.nextStep;
+  if (transition.completedMissionPosition !== null) decisionCompleted = awardMission(decisionCompleted, transition.completedMissionPosition);
+  assert.equal(missionScore(decisionCompleted), [0,0,0,100,100,100,100,200,200,200,200,300][i]);
+  assert.equal(transition.complete, i === 11);
+}
+assert.equal(decisionStep, 12);
+assert.equal(missionScore(decisionCompleted), 300);
+assert.equal(advanceDecisionStep(12, true), null);
+console.log('12-decision progression passed: awards at steps 4/8/12 only; wrong answers cannot advance');

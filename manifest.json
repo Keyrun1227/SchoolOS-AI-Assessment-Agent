@@ -1,6 +1,6 @@
 {
   "name": "SchoolOS AI Connected Workflow Release Candidate",
-  "version": "0.10.6",
+  "version": "0.10.25",
   "source_ui": "Original index.html preserved byte-for-byte at frontend/public/schoolos-original-demo.html",
   "instrumented_ui": "frontend/public/schoolos-dynamic-demo.html",
   "seed_database": "Synthetic SchoolOS v3 SQLite database with idempotently seeded, clearly labelled synthetic demo records for Anika Class 5B",
@@ -27,7 +27,7 @@
     "Pre-generation form state is preserved while navigating the four steps, but there is no saved-draft record until generation/upload creates an assessment; a browser refresh before submission does not restore an unsaved form.",
     "The full backend suite did not complete reliably in suite-order execution in this environment; targeted assessment tests and auth-security tests passed, and the upload conversion test passed individually.",
     "npm install could not reach registry.npmjs.org (EAI_AGAIN); TypeScript and Next.js production build remain unverified.",
-    "The browser AI-generation acceptance used the local-template fallback because no API key is bundled; live provider generation must be tested with the owner’s own key."
+    "The browser AI-generation acceptance used the local-template fallback because no API key is bundled; live provider generation must be tested with the owner\u2019s own key."
   ],
   "implemented_in_pass": [
     "Added 20-page role implementation and verification matrix",
@@ -78,7 +78,7 @@
     "Added optional exact per-question marks to upload conversion API while retaining backward compatibility for older clients",
     "Added mobile Chromium acceptance coverage for generated and uploaded assessment flows",
     "Moved board, medium, academic year and Generate with AI / Upload Existing Paper choice into Assessment Studio Step 1; retained assigned subject locking and backend assignment checks",
-    "Implemented genuine single-panel Step 1 → Step 2 → Step 3 → Step 4 navigation using panel-specific delegated click handling and per-step validation",
+    "Implemented genuine single-panel Step 1 \u2192 Step 2 \u2192 Step 3 \u2192 Step 4 navigation using panel-specific delegated click handling and per-step validation",
     "Preserved curriculum selections through search, Back and Continue; reset selections when starting a fresh assessment; collapsed all chapters initially",
     "Added Custom Test with editable target marks and question blueprint; standard types use labelled non-official school suggestions; changing a teacher-edited pattern asks before replacing it",
     "Separated uploaded-paper mark reconciliation from AI blueprint validation so uploads do not require an artificial question blueprint",
@@ -146,5 +146,27 @@
     "nextjs_install_build": "not verified; npm install timed out and dependencies were unavailable",
     "live_gemini": "not tested",
     "photo_ocr": "not implemented"
-  }
+  },
+  "changelog": [
+    {
+      "version": "0.10.20",
+      "date": "2026-10-25",
+      "changes": [
+        "Made the giant dimensional SchoolOS AI hero robot persistent after the skippable intro while retaining the independent roaming Scout assistant",
+        "Redesigned the hero into a responsive robot-and-brand composition and removed old landmark labels from the hero backdrop",
+        "Moved Scout conversation history into real provider turn roles and added strict response validation with safe fallback against internal prompt and raw JSON leakage",
+        "Added frontend parser, robot coexistence, and backend chat safety regression tests"
+      ]
+    },
+    {
+      "version": "0.10.18",
+      "date": "2026-10-24",
+      "changes": [
+        "Three distinct 100-point missions with persisted progression and 300-point victory",
+        "Full-height homepage energy transit for Intelligence Active",
+        "Viewport-aware Scout roaming and enhanced CSS-built hero robot",
+        "Mission engine invariant tests"
+      ]
+    }
+  ]
 }

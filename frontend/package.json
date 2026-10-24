@@ -1,12 +1,17 @@
 {
   "name": "schoolos-dynamic-frontend",
-  "version": "0.10.7",
+  "version": "0.10.25",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:mission": "node tests/mission-engine.test.cjs",
+    "test:flow": "node tests/mission-flow.test.cjs",
+    "test:scout": "node tests/scout-message.test.cjs",
+    "test:robots": "node tests/robot-chat-acceptance.test.cjs",
+    "test:paper-labels": "node tests/paper-generation-labels.test.cjs"
   },
   "dependencies": {
     "next": "^15.2.0",

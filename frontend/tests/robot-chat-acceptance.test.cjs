@@ -1,0 +1,30 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const page = fs.readFileSync(path.join(__dirname, '../app/page.tsx'), 'utf8');
+const css = fs.readFileSync(path.join(__dirname, '../app/globals.css'), 'utf8');
+assert.match(page, /className=\{`hero-scout-visual hero-brand-robot \$\{heroGreeting\?/);
+assert.match(page, /role="button" tabIndex=\{0\} aria-label="Giant SchoolOS AI robot\. Activate to greet\."/);
+assert.match(page, /className=\{`scout-creature/);
+assert.match(page, /onPointerDown=\{onScoutPointerDown\}/);
+assert.match(page, /className="scout-dive"/);
+assert.match(page, /hero-brand-wordmark/);
+assert.match(page, /Meet the Intelligence<br\/>Behind <em>Better Learning\.<\/em>/);
+assert.match(page, /function replayEntrance\(\)/);
+assert.match(page, /function greetHeroRobot\(\)/);
+assert.match(page, /onClick=\{greetHeroRobot\}/);
+assert.match(page, /className=\{`hero-greeting-bubble \$\{heroGreeting\?/);
+for (const greeting of ['Hi bro!', 'Hi akka!', 'Hi anna!', 'Namaskaram!', 'Ela unnaru?', 'Namaste! Ready to learn!']) {
+  assert(page.includes(greeting), `missing greeting: ${greeting}`);
+  assert(!/[\u0C00-\u0C7F]/.test(greeting), `Telugu script found in greeting: ${greeting}`);
+}
+assert.doesNotMatch(page, /heroRotation|rotateHeroRobot|finishHeroRotation|hero-robot-turn-stage|hero-robot-back-head|hero-rotate-control|Rotate 360°/);
+assert.doesNotMatch(css, /hero-robot-full-turn|hero-robot-turn-stage|hero-robot-back-head|hero-rotate-control|rotateY\(360deg\)/);
+assert.match(css, /@keyframes hero-robot-wave/);
+assert.match(css, /rotate\(-72deg\) translateZ\(4px\)/);
+assert.match(css, /hero-greeting-bubble\.is-visible/);
+assert.match(css, /prefers-reduced-motion:reduce/);
+assert.match(css, /@media\(max-width:560px\)/);
+assert.match(page, /onClick=\{openScout\}/);
+assert.doesNotMatch(page, /onClick=\{openScout\}[^>]*hero-brand-robot/);
+console.log('Robot restore acceptance checks passed: no rotation/tilt code, six English greetings, wave, bubble, keyboard activation, and separate Scout');
