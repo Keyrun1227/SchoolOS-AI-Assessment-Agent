@@ -284,9 +284,18 @@ def auth_logout(request: Request):
     with db() as con: con.execute("UPDATE auth_sessions SET revoked=1 WHERE jti=?", (identity["jti"],))
     return {"logged_out":True}
 
-origins = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
-app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in origins], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+origins = os.getenv(
+    "CORS_ORIGINS",
+    "http://localhost:3000,https://schoolos-frontend-anzj.onrender.com"
+).split(",")
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origin.strip().rstrip("/") for origin in origins if origin.strip()],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 @contextmanager
 def db():
     if not DB_PATH.exists():
