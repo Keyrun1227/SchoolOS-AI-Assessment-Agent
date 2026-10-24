@@ -286,8 +286,9 @@ def auth_logout(request: Request):
 
 origins = os.getenv(
     "CORS_ORIGINS",
-    "http://localhost:3000,https://schoolos-frontend-anzj.onrender.com"
+    "http://localhost:3000,https://schoolos-frontend-anzj.onrender.com,https://schoolos-ai-0z1k.onrender.com"
 ).split(",")
+
 
 app.add_middleware(
     CORSMiddleware,
